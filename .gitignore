@@ -11,6 +11,7 @@ data/raw/*.csv
 data/raw/*.txt
 data/processed/*.db
 data/processed/fact_deliveries.csv
+reports/_build/
 
 # Power BI temp / cache
 *.pbix.bak

@@ -259,6 +259,26 @@
       cursor: pointer;
     }
     .hidden { display: none; }
+    .pdf-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dl-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--teal);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .dl-btn:hover {
+      background: var(--teal);
+      color: #0b1120;
+    }
     svg { width: 100%; height: auto; display: block; }
   </style>
 </head>
@@ -273,6 +293,10 @@
       <button class="tab-btn" data-tab="seasons">Season Top Performers</button>
       <button class="tab-btn" data-tab="compare">Player Comparison</button>
     </nav>
+    <div class="pdf-actions">
+      <a class="dl-btn" href="downloads/IPL_Dataset_Proof_and_Metadata_Report.pdf" download>Download Dataset Proof PDF</a>
+      <a class="dl-btn" href="downloads/IPL_Performance_Dashboard_Report.pdf" download>Download Dashboard PDF</a>
+    </div>
   </header>
 
   <main>
