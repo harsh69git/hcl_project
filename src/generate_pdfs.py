@@ -138,41 +138,55 @@ def build_dataset_proof_html(data_dir: Path, raw_dir: Path, out_html: Path) -> N
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }}
-  .page {{ page-break-after: always; }}
+  .page {{
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    min-height: 266mm;
+  }}
   .page:last-child {{ page-break-after: auto; }}
+  .student-footer {{
+    margin-top: auto;
+    border-top: 1.5px solid #cbd5e1;
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: #334155;
+  }}
   .header-banner {{
     background: #0f172a;
     color: #f8fafc;
-    padding: 16px 20px;
+    padding: 11px 18px;
     border-radius: 8px;
     border-left: 6px solid #f59e0b;
-    margin-bottom: 14px;
+    margin-bottom: 9px;
   }}
-  .header-banner h1 {{ margin: 0; font-size: 16pt; }}
-  .header-banner p {{ margin: 4px 0 0; color: #cbd5e1; font-size: 9pt; }}
+  .header-banner h1 {{ margin: 0; font-size: 15pt; }}
+  .header-banner p {{ margin: 3px 0 0; color: #cbd5e1; font-size: 8.5pt; }}
   h2 {{
-    font-size: 11.5pt;
+    font-size: 11pt;
     color: #0f172a;
     border-bottom: 2px solid #f59e0b;
-    padding-bottom: 3px;
-    margin: 14px 0 8px;
+    padding-bottom: 2px;
+    margin: 9px 0 6px;
   }}
   .kpi-row {{
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
   }}
   .kpi {{
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
-    padding: 8px 10px;
+    padding: 6px 9px;
   }}
-  .kpi .lbl {{ font-size: 7.5pt; color: #475569; text-transform: uppercase; font-weight: 600; }}
-  .kpi .val {{ font-size: 13pt; font-weight: 700; color: #0f172a; margin-top: 2px; }}
-  table {{ width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 8.5pt; }}
-  th, td {{ border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }}
+  .kpi .lbl {{ font-size: 7.2pt; color: #475569; text-transform: uppercase; font-weight: 600; }}
+  .kpi .val {{ font-size: 12.5pt; font-weight: 700; color: #0f172a; margin-top: 1px; }}
+  table {{ width: 100%; border-collapse: collapse; margin-bottom: 7px; font-size: 8.2pt; }}
+  th, td {{ border: 1px solid #cbd5e1; padding: 3.8px 6px; text-align: left; }}
   th {{ background: #1e293b; color: #f8fafc; font-weight: 600; font-size: 8pt; }}
   tr:nth-child(even) td {{ background: #f8fafc; }}
   td.num, th.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
@@ -204,6 +218,7 @@ def build_dataset_proof_html(data_dir: Path, raw_dir: Path, out_html: Path) -> N
   <div class="header-banner">
     <h1>Project 21: IPL Dataset Proof &amp; Metadata Report</h1>
     <p>Official Cricsheet IPL CSV2 Source Provenance &bull; Star Schema Metadata &bull; Automated Reconciliation Audit</p>
+    <p style="margin-top:6px;color:#fcd34d;font-weight:600;">Name: Harsh Raj Gupta &nbsp;|&nbsp; Roll No: 2500321530078</p>
   </div>
 
   <div class="kpi-row">
@@ -247,6 +262,10 @@ def build_dataset_proof_html(data_dir: Path, raw_dir: Path, out_html: Path) -> N
       )}
     </tbody>
   </table>
+  <div class="student-footer">
+    <span><strong>Name:</strong> Harsh Raj Gupta &nbsp;|&nbsp; <strong>Roll No:</strong> 2500321530078</span>
+    <span>Project 21: IPL Dataset Proof &amp; Metadata &bull; Page 1 of 3</span>
+  </div>
 </div>
 
 <div class="page">
@@ -297,6 +316,10 @@ def build_dataset_proof_html(data_dir: Path, raw_dir: Path, out_html: Path) -> N
       </table>
     </div>
   </div>
+  <div class="student-footer">
+    <span><strong>Name:</strong> Harsh Raj Gupta &nbsp;|&nbsp; <strong>Roll No:</strong> 2500321530078</span>
+    <span>Project 21: IPL Dataset Proof &amp; Metadata &bull; Page 2 of 3</span>
+  </div>
 </div>
 
 <div class="page">
@@ -332,6 +355,10 @@ def build_dataset_proof_html(data_dir: Path, raw_dir: Path, out_html: Path) -> N
       )}
     </tbody>
   </table>
+  <div class="student-footer">
+    <span><strong>Name:</strong> Harsh Raj Gupta &nbsp;|&nbsp; <strong>Roll No:</strong> 2500321530078</span>
+    <span>Project 21: IPL Dataset Proof &amp; Metadata &bull; Page 3 of 3</span>
+  </div>
 </div>
 
 </body>
@@ -343,18 +370,18 @@ def build_dataset_proof_html(data_dir: Path, raw_dir: Path, out_html: Path) -> N
 def _svg_hbar(items: list[dict[str, Any]], val_key: str, label_key: str, color: str, max_items: int = 8) -> str:
     top = items[:max_items]
     max_val = max((float(x[val_key]) for x in top), default=1.0)
-    row_h = 20
-    h = len(top) * row_h + 6
+    row_h = 18
+    h = len(top) * row_h + 4
     rows = []
     for i, d in enumerate(top):
         v = float(d[val_key])
         w = max((v / max_val) * 255.0, 4.0)
-        y = i * row_h + 3
+        y = i * row_h + 2
         val_txt = f"{int(v):,}" if float(v).is_integer() else f"{v:.2f}"
         rows.append(
-            f'<text x="0" y="{y + 12}" fill="#cbd5e1" font-size="10">{d[label_key]}</text>'
-            f'<rect x="138" y="{y + 2}" width="{w:.1f}" height="12" rx="3" fill="{color}" />'
-            f'<text x="{144 + w:.1f}" y="{y + 12}" fill="#f8fafc" font-size="10" font-weight="700">{val_txt}</text>'
+            f'<text x="0" y="{y + 11}" fill="#cbd5e1" font-size="9.8">{d[label_key]}</text>'
+            f'<rect x="138" y="{y + 2}" width="{w:.1f}" height="11" rx="3" fill="{color}" />'
+            f'<text x="{144 + w:.1f}" y="{y + 11}" fill="#f8fafc" font-size="9.8" font-weight="700">{val_txt}</text>'
         )
     return f'<svg viewBox="0 0 470 {h}" style="width:100%;height:auto;">{"".join(rows)}</svg>'
 
@@ -469,23 +496,35 @@ def build_dashboard_pdf_html(data_dir: Path, dashboard_json: Path, out_html: Pat
   }}
   .page {{
     page-break-after: always;
+    display: flex;
+    flex-direction: column;
     width: 297mm;
     height: 209.5mm;
-    padding: 9mm 11mm;
+    padding: 7.5mm 11mm;
     background: #0b1120;
     overflow: hidden;
   }}
   .page:last-child {{ page-break-after: auto; }}
+  .dash-footer {{
+    margin-top: auto;
+    border-top: 1px solid #1f2937;
+    padding-top: 5px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #94a3b8;
+  }}
+  .dash-footer strong {{ color: #f59e0b; }}
   .topbar {{
     background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
     border: 1px solid #1f2937;
     border-left: 5px solid #f59e0b;
     border-radius: 8px;
-    padding: 10px 16px;
+    padding: 8px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }}
   .topbar h1 {{ margin: 0; font-size: 13.5pt; }}
   .topbar .sub {{ color: #94a3b8; font-size: 8pt; }}
@@ -500,29 +539,29 @@ def build_dashboard_pdf_html(data_dir: Path, dashboard_json: Path, out_html: Pat
   .kpi-strip {{
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-bottom: 8px;
   }}
   .kpi-card {{
     background: #111827;
     border: 1px solid #1f2937;
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 6px 9px;
   }}
   .kpi-lbl {{ font-size: 7pt; color: #94a3b8; text-transform: uppercase; }}
-  .kpi-val {{ font-size: 13.5pt; font-weight: 700; color: #f8fafc; margin-top: 2px; }}
+  .kpi-val {{ font-size: 13pt; font-weight: 700; color: #f8fafc; margin-top: 1px; }}
   .kpi-sub {{ font-size: 7pt; color: #f59e0b; }}
   .cards-3 {{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-bottom: 8px;
   }}
   .pcard {{
     background: #111827;
     border: 1px solid #1f2937;
     border-radius: 8px;
-    padding: 9px 11px;
+    padding: 7px 10px;
   }}
   .pcard-top {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }}
   .pname {{ font-size: 10pt; font-weight: 700; }}
@@ -601,6 +640,10 @@ def build_dashboard_pdf_html(data_dir: Path, dashboard_json: Path, out_html: Pat
       {_svg_hbar(top_bowl, "bowl_wickets", "player_name", "#38bdf8", 8)}
     </div>
   </div>
+  <div class="dash-footer">
+    <span><strong>Name:</strong> Harsh Raj Gupta &nbsp;|&nbsp; <strong>Roll No:</strong> 2500321530078</span>
+    <span>IPL Performance Dashboard &bull; Page 1 of 3</span>
+  </div>
 </div>
 
 <!-- PAGE 2: SEASON TOP PERFORMERS -->
@@ -670,6 +713,10 @@ def build_dashboard_pdf_html(data_dir: Path, dashboard_json: Path, out_html: Pat
       </table>
     </div>
   </div>
+  <div class="dash-footer">
+    <span><strong>Name:</strong> Harsh Raj Gupta &nbsp;|&nbsp; <strong>Roll No:</strong> 2500321530078</span>
+    <span>IPL Performance Dashboard &bull; Page 2 of 3</span>
+  </div>
 </div>
 
 <!-- PAGE 3: PLAYER COMPARISON -->
@@ -712,6 +759,10 @@ def build_dashboard_pdf_html(data_dir: Path, dashboard_json: Path, out_html: Pat
         </table>
       </div>
     </div>
+  </div>
+  <div class="dash-footer">
+    <span><strong>Name:</strong> Harsh Raj Gupta &nbsp;|&nbsp; <strong>Roll No:</strong> 2500321530078</span>
+    <span>IPL Performance Dashboard &bull; Page 3 of 3</span>
   </div>
 </div>
 
