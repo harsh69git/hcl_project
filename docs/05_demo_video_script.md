@@ -1,0 +1,12 @@
+# Demo Video Walkthrough Script & Storyboard (3 Minutes)
+
+**Target Duration**: 2 min 45 sec – 3 min 15 sec  
+**Resolution**: 1920x1080 (60 fps screen capture with clear voiceover)
+
+| Timestamp | Visual on Screen | Narration / Talking Points |
+| :--- | :--- | :--- |
+| **0:00 – 0:25** | Title slide / `README.md` + `docs/02_star_schema_diagram.md` Mermaid Star Schema | "Hi, this is Project 21: the **IPL Player Performance Dashboard**, built with Python, Oracle SQL, and Power BI. Using official ball-by-ball Cricsheet IPL data across 1,243 matches and 295,729 deliveries, I modeled a Star Schema separating ball-by-ball facts from pre-aggregated match-player batting and bowling facts." |
+| **0:25 – 0:55** | Run `python src/etl_clean.py` in terminal, then show `docs/03_data_quality_report.md` | "First, the Python ETL pipeline cleans raw data: it removes 3 duplicate delivery rows, normalizes seasons like `2007/08` to `2008`, deduplicates franchise rebrands and 60 venue strings down to 42 canonical venues, and reconciles 381,233 batter runs with zero variance." |
+| **0:55 – 1:35** | Show `sql/oracle/04_analytics_views.sql` & `05_batting_bowling_ranking_queries.sql` + `pytest` terminal run | "In Oracle SQL, views like `vw_player_batting_career` and `vw_player_season_bowling` implement cricket-accurate formulas: `NULLIF` protects against division by zero for 57 undefeated batters and 0-ball appearances, `retired hurt` stays not-out, and `RANK()` vs `DENSE_RANK()` resolves ties—such as the 5-way 19-wicket tie in IPL 2024 broken by economy rate." |
+| **1:35 – 2:30** | Open `dashboard/index.html` (and/or Power BI Desktop `.pbix` assembled via `powerbi/POWER_BI_BUILD_GUIDE.md`) | "On the dashboard, Page 1 presents Player Cards with Role, Franchise, and Search slicers—clicking any card opens a drill-down into season history and Powerplay, Middle, and Death over splits. Page 2 highlights Orange Cap and Purple Cap leaders per season. Page 3 provides side-by-side Head-to-Head player comparison, such as Virat Kohli vs Rohit Sharma." |
+| **2:30 – 3:00** | Show 5-player benchmark table (`docs/04_insights_summary.md`) and green `pytest` pass | "Finally, all acceptance criteria are verified: runs, batting average, and strike rate match for our 5 benchmark players—Virat Kohli, Rohit Sharma, David Warner, MS Dhoni, and Jasprit Bumrah—backed by automated `pytest` verification. Thank you!" |

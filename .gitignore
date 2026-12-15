@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Raw & large reproducible intermediate data (generated via src/download_data.py & src/etl_clean.py)
+data/raw/*.zip
+data/raw/*.csv
+data/raw/*.txt
+data/processed/*.db
+data/processed/fact_deliveries.csv
+
+# Power BI temp / cache
+*.pbix.bak
+.pbi/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

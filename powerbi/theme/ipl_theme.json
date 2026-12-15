@@ -1,0 +1,36 @@
+{
+  "name": "IPL Analytics Midnight Gold",
+  "dataColors": [
+    "#F59E0B",
+    "#38BDF8",
+    "#10B981",
+    "#F43F5E",
+    "#A855F7",
+    "#FB923C",
+    "#22D3EE",
+    "#EAB308"
+  ],
+  "background": "#0B1120",
+  "foreground": "#F8FAFC",
+  "tableAccent": "#F59E0B",
+  "good": "#10B981",
+  "neutral": "#94A3B8",
+  "bad": "#F43F5E",
+  "maximum": "#10B981",
+  "center": "#F59E0B",
+  "minimum": "#F43F5E",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#111827" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#1F2937" } }, "radius": 8 }],
+        "title": [{ "fontColor": { "solid": { "color": "#F8FAFC" } }, "fontFamily": "Segoe UI Semibold", "fontSize": 12 }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#0B1120" } }, "transparency": 0 }]
+      }
+    }
+  }
+}

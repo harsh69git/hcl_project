@@ -1,0 +1,185 @@
+// =============================================================================
+// Project 21: IPL Player Performance Dashboard — Complete DAX Measure Library
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. BATTING MEASURES (Fact Table: fact_match_batting)
+// -----------------------------------------------------------------------------
+
+Total Runs =
+SUM ( fact_match_batting[runs_scored] )
+
+Innings Batted =
+COUNTROWS ( fact_match_batting )
+
+Not Outs =
+CALCULATE (
+    COUNTROWS ( fact_match_batting ),
+    fact_match_batting[is_not_out] = 1
+)
+
+Dismissals =
+CALCULATE (
+    COUNTROWS ( fact_match_batting ),
+    fact_match_batting[is_not_out] = 0
+)
+
+Balls Faced =
+SUM ( fact_match_batting[balls_faced] )
+
+Batting Average =
+// Uses DIVIDE(..., BLANK()) so undefeated batters (0 dismissals) return BLANK instead of error/0
+DIVIDE ( [Total Runs], [Dismissals], BLANK () )
+
+Batting Strike Rate =
+// Guards against 0-ball appearances (e.g. non-striker diamond ducks)
+DIVIDE ( [Total Runs] * 100, [Balls Faced], BLANK () )
+
+Highest Score =
+MAX ( fact_match_batting[runs_scored] )
+
+Fours =
+SUM ( fact_match_batting[fours] )
+
+Sixes =
+SUM ( fact_match_batting[sixes] )
+
+Fifties =
+SUM ( fact_match_batting[is_fifty] )
+
+Hundreds =
+SUM ( fact_match_batting[is_hundred] )
+
+Boundary % =
+DIVIDE ( ( [Fours] * 4 + [Sixes] * 6 ) * 100, [Total Runs], BLANK () )
+
+// -----------------------------------------------------------------------------
+// 2. BOWLING MEASURES (Fact Table: fact_match_bowling)
+// -----------------------------------------------------------------------------
+
+Wickets Taken =
+SUM ( fact_match_bowling[wickets_taken] )
+
+Legal Balls Bowled =
+SUM ( fact_match_bowling[legal_balls] )
+
+Overs Bowled (Decimal) =
+DIVIDE ( [Legal Balls Bowled], 6, 0 )
+
+Overs Bowled (Display) =
+VAR _balls = [Legal Balls Bowled]
+VAR _overs = INT ( DIVIDE ( _balls, 6, 0 ) )
+VAR _rem   = MOD ( _balls, 6 )
+RETURN
+IF ( _balls > 0, _overs & "." & _rem, "0.0" )
+
+Runs Conceded =
+SUM ( fact_match_bowling[runs_conceded] )
+
+Bowling Economy =
+DIVIDE ( [Runs Conceded], DIVIDE ( [Legal Balls Bowled], 6, BLANK () ), BLANK () )
+
+Bowling Average =
+DIVIDE ( [Runs Conceded], [Wickets Taken], BLANK () )
+
+Bowling Strike Rate =
+DIVIDE ( [Legal Balls Bowled], [Wickets Taken], BLANK () )
+
+Dot Ball % (Bowling) =
+DIVIDE ( SUM ( fact_match_bowling[dot_balls_bowled] ) * 100, [Legal Balls Bowled], BLANK () )
+
+Four Wicket Hauls =
+SUM ( fact_match_bowling[is_four_wickets] )
+
+Five Wicket Hauls =
+SUM ( fact_match_bowling[is_five_wickets] )
+
+// -----------------------------------------------------------------------------
+// 3. DYNAMIC RANKING MEASURES (Ties Handled via DENSE / SKIP)
+// -----------------------------------------------------------------------------
+
+Season Batting Rank =
+IF (
+    HASONEVALUE ( dim_player[player_name] ),
+    RANKX (
+        ALLSELECTED ( dim_player[player_name] ),
+        [Total Runs] + DIVIDE ( [Batting Strike Rate], 100000, 0 ),
+        ,
+        DESC,
+        SKIP
+    ),
+    BLANK ()
+)
+
+Season Bowling Rank =
+IF (
+    HASONEVALUE ( dim_player[player_name] ),
+    RANKX (
+        ALLSELECTED ( dim_player[player_name] ),
+        [Wickets Taken] - DIVIDE ( COALESCE ( [Bowling Economy], 99 ), 100000, 0 ),
+        ,
+        DESC,
+        SKIP
+    ),
+    BLANK ()
+)
+
+// -----------------------------------------------------------------------------
+// 4. PLAYER COMPARISON PAGE MEASURES (Disconnected Table: dim_player_compare)
+// Create disconnected table in Power BI Modeling:
+//   dim_player_compare = DISTINCT ( dim_player[player_name] )
+// -----------------------------------------------------------------------------
+
+Compare Player A Name =
+SELECTEDVALUE ( dim_player[player_name], "Select Player A" )
+
+Compare Player B Name =
+SELECTEDVALUE ( dim_player_compare[player_name], "Select Player B" )
+
+Player B Runs =
+VAR _playerB = SELECTEDVALUE ( dim_player_compare[player_name] )
+RETURN
+CALCULATE (
+    [Total Runs],
+    REMOVEFILTERS ( dim_player[player_name] ),
+    dim_player[player_name] = _playerB
+)
+
+Player B Batting Average =
+VAR _playerB = SELECTEDVALUE ( dim_player_compare[player_name] )
+RETURN
+CALCULATE (
+    [Batting Average],
+    REMOVEFILTERS ( dim_player[player_name] ),
+    dim_player[player_name] = _playerB
+)
+
+Player B Strike Rate =
+VAR _playerB = SELECTEDVALUE ( dim_player_compare[player_name] )
+RETURN
+CALCULATE (
+    [Batting Strike Rate],
+    REMOVEFILTERS ( dim_player[player_name] ),
+    dim_player[player_name] = _playerB
+)
+
+Player B Wickets =
+VAR _playerB = SELECTEDVALUE ( dim_player_compare[player_name] )
+RETURN
+CALCULATE (
+    [Wickets Taken],
+    REMOVEFILTERS ( dim_player[player_name] ),
+    dim_player[player_name] = _playerB
+)
+
+Player B Economy =
+VAR _playerB = SELECTEDVALUE ( dim_player_compare[player_name] )
+RETURN
+CALCULATE (
+    [Bowling Economy],
+    REMOVEFILTERS ( dim_player[player_name] ),
+    dim_player[player_name] = _playerB
+)
+
+Runs Delta (A - B) =
+[Total Runs] - [Player B Runs]

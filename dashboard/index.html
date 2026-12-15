@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPL Player Performance Dashboard — Project 21</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --teal: #38bdf8;
+      --green: #10b981;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #334155; }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #0b1120;
+      border-color: var(--gold);
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 0.78rem; color: var(--gold); margin-top: 2px; }
+
+    .slicers {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .slicer label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .slicer input, .slicer select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 16px;
+    }
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .player-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .player-name { font-size: 1.08rem; font-weight: 700; }
+    .player-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .role-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .role-Batter { background: rgba(245, 158, 11, 0.18); color: var(--gold); }
+    .role-Bowler { background: rgba(56, 189, 248, 0.18); color: var(--teal); }
+    .role-All-Rounder { background: rgba(16, 185, 129, 0.18); color: var(--green); }
+
+    .stats-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .stat-box { background: rgba(15, 23, 42, 0.7); border-radius: 6px; padding: 7px 8px; }
+    .stat-k { font-size: 0.7rem; color: var(--muted); }
+    .stat-v { font-size: 0.96rem; font-weight: 700; margin-top: 1px; }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cap-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .cap-orange { background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.04)); border-left: 4px solid var(--gold); }
+    .cap-purple { background: linear-gradient(90deg, rgba(168, 85, 247, 0.22), rgba(168, 85, 247, 0.04)); border-left: 4px solid var(--purple); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .compare-grid, .section-grid { grid-template-columns: 1fr; }
+    }
+    .winner-cell { color: var(--green); font-weight: 700; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .close-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>IPL Player Performance Dashboard</h1>
+      <p>Project 21 &bull; Python + Oracle SQL Star Schema + Power BI Analytics Preview</p>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="cards">Player Cards &amp; Overview</button>
+      <button class="tab-btn" data-tab="seasons">Season Top Performers</button>
+      <button class="tab-btn" data-tab="compare">Player Comparison</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="kpi-grid" id="global-kpis"></section>
+
+    <!-- TAB 1: PLAYER CARDS -->
+    <section id="tab-cards">
+      <div class="slicers">
+        <div class="slicer">
+          <label for="search-player">Player Search</label>
+          <input id="search-player" type="text" placeholder="e.g. V Kohli, JJ Bumrah, MS Dhoni" />
+        </div>
+        <div class="slicer">
+          <label for="filter-role">Primary Role</label>
+          <select id="filter-role">
+            <option value="ALL">All Roles</option>
+            <option value="Batter">Batter</option>
+            <option value="All-Rounder">All-Rounder</option>
+            <option value="Bowler">Bowler</option>
+          </select>
+        </div>
+        <div class="slicer">
+          <label for="filter-franchise">Franchise</label>
+          <select id="filter-franchise">
+            <option value="ALL">All Franchises</option>
+          </select>
+        </div>
+        <div class="slicer">
+          <label for="sort-cards">Sort By</label>
+          <select id="sort-cards">
+            <option value="bat_runs">Career Runs</option>
+            <option value="bowl_wickets">Career Wickets</option>
+            <option value="bat_strike_rate">Strike Rate (Min 250 Balls)</option>
+            <option value="bat_average">Batting Average (Min 20 Inn)</option>
+            <option value="bowl_economy">Best Economy (Min 40 Overs)</option>
+          </select>
+        </div>
+      </div>
+      <div id="cards-count" style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;"></div>
+      <div class="cards-grid" id="player-cards-grid"></div>
+    </section>
+
+    <!-- TAB 2: SEASON TOP PERFORMERS -->
+    <section id="tab-seasons" class="hidden">
+      <div class="slicers">
+        <div class="slicer">
+          <label for="season-select">Select IPL Season</label>
+          <select id="season-select"></select>
+        </div>
+      </div>
+      <div class="section-grid">
+        <div class="panel">
+          <h2><span>Orange Cap Leaderboard</span><span style="font-size:0.78rem;color:var(--muted)">RANK &amp; DENSE_RANK</span></h2>
+          <div id="orange-cap-banner"></div>
+          <div id="season-bat-chart" style="margin-bottom:14px;"></div>
+          <table>
+            <thead>
+              <tr><th>Rk (Dense)</th><th>Player</th><th>Team</th><th class="num">Inn</th><th class="num">Runs</th><th class="num">Avg</th><th class="num">SR</th></tr>
+            </thead>
+            <tbody id="season-bat-tbody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2><span>Purple Cap Leaderboard</span><span style="font-size:0.78rem;color:var(--muted)">RANK &amp; DENSE_RANK</span></h2>
+          <div id="purple-cap-banner"></div>
+          <div id="season-bowl-chart" style="margin-bottom:14px;"></div>
+          <table>
+            <thead>
+              <tr><th>Rk (Dense)</th><th>Player</th><th>Team</th><th class="num">Inn</th><th class="num">Wkts</th><th class="num">Econ</th><th class="num">Avg</th></tr>
+            </thead>
+            <tbody id="season-bowl-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HEAD-TO-HEAD COMPARISON -->
+    <section id="tab-compare" class="hidden">
+      <div class="slicers">
+        <div class="slicer">
+          <label for="compare-a">Player A</label>
+          <select id="compare-a"></select>
+        </div>
+        <div class="slicer">
+          <label for="compare-b">Player B</label>
+          <select id="compare-b"></select>
+        </div>
+      </div>
+      <div class="compare-grid" id="compare-summary-cards"></div>
+      <div class="section-grid">
+        <div class="panel">
+          <h2>Head-to-Head Metric Matrix</h2>
+          <table>
+            <thead><tr><th>Metric</th><th class="num" id="cmp-th-a">Player A</th><th class="num" id="cmp-th-b">Player B</th></tr></thead>
+            <tbody id="cmp-matrix-tbody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Season-by-Season Runs Trajectory</h2>
+          <div id="cmp-trend-chart"></div>
+          <h2 style="margin-top:18px;">Match Phase Strike Rate (Powerplay / Middle / Death)</h2>
+          <table>
+            <thead><tr><th>Phase</th><th class="num" id="cmp-ph-a">Player A SR</th><th class="num" id="cmp-ph-b">Player B SR</th></tr></thead>
+            <tbody id="cmp-phase-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DRILL-DOWN MODAL -->
+  <div class="modal-backdrop" id="player-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-title" style="margin:0;"></h2>
+          <div id="modal-subtitle" style="font-size:0.85rem;color:var(--muted);"></div>
+        </div>
+        <button class="close-btn" id="modal-close">Close</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data/ipl_dashboard_data.js"></script>
+  <script>
+    const DATA = window.IPL_DASHBOARD_DATA;
+    const fmt = (n) => (n === null || n === undefined ? "N/A" : Number(n).toLocaleString());
+    const fmtDec = (n) => (n === null || n === undefined ? "N/A" : Number(n).toFixed(2));
+
+    // Global KPI bar
+    const kpiItems = [
+      { label: "Total IPL Matches", val: fmt(DATA.kpis.total_matches), sub: `${DATA.kpis.total_seasons} Seasons` },
+      { label: "Unique Players", val: fmt(DATA.kpis.total_players), sub: "Batters, Bowlers & All-Rounders" },
+      { label: "Total Runs Scored", val: fmt(DATA.kpis.total_runs), sub: "Reconciled w/ Ball-by-Ball" },
+      { label: "Total Bowler Wickets", val: fmt(DATA.kpis.total_wickets), sub: "Excl. Run Outs & Retired Hurt" },
+      { label: "Boundaries (4s / 6s)", val: `${fmt(DATA.kpis.total_fours)} / ${fmt(DATA.kpis.total_sixes)}`, sub: "True Boundaries Only" }
+    ];
+    document.getElementById("global-kpis").innerHTML = kpiItems.map(k => `
+      <div class="kpi-card">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-val">${k.val}</div>
+        <div class="kpi-sub">${k.sub}</div>
+      </div>
+    `).join("");
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["cards", "seasons", "compare"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    // Populate franchise & season & player comparison dropdowns
+    const franSelect = document.getElementById("filter-franchise");
+    DATA.franchises.forEach(f => {
+      const opt = document.createElement("option");
+      opt.value = f; opt.textContent = f;
+      franSelect.appendChild(opt);
+    });
+
+    const seasonSelect = document.getElementById("season-select");
+    [...DATA.seasons].sort((a, b) => b.season_year - a.season_year).forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.season_year;
+      opt.textContent = `${s.season_year} (${s.match_count} matches)`;
+      seasonSelect.appendChild(opt);
+    });
+
+    const qualifiedPlayers = DATA.player_cards.filter(p => p.bat_runs >= 100 || p.bowl_wickets >= 10);
+    ["compare-a", "compare-b"].forEach((id, idx) => {
+      const sel = document.getElementById(id);
+      qualifiedPlayers.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.player_name;
+        opt.textContent = `${p.player_name} (${p.bat_runs} runs, ${p.bowl_wickets} wkts)`;
+        sel.appendChild(opt);
+      });
+      sel.value = idx === 0 ? "V Kohli" : "RG Sharma";
+    });
+
+    // Render Tab 1: Player Cards
+    function renderCards() {
+      const q = document.getElementById("search-player").value.trim().toLowerCase();
+      const role = document.getElementById("filter-role").value;
+      const fran = document.getElementById("filter-franchise").value;
+      const sortBy = document.getElementById("sort-cards").value;
+
+      let list = DATA.player_cards.filter(p => {
+        if (q && !p.player_name.toLowerCase().includes(q)) return false;
+        if (role !== "ALL" && p.primary_role !== role) return false;
+        if (fran !== "ALL" && p.latest_bat_franchise !== fran && p.latest_bowl_franchise !== fran) return false;
+        if (sortBy === "bat_strike_rate" && p.bat_balls_faced < 250) return false;
+        if (sortBy === "bat_average" && p.bat_innings < 20) return false;
+        if (sortBy === "bowl_economy" && p.bowl_legal_balls < 240) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === "bowl_economy") return (a.bowl_economy ?? 999) - (b.bowl_economy ?? 999);
+        return (b[sortBy] ?? -1) - (a[sortBy] ?? -1);
+      });
+
+      const shown = list.slice(0, 36);
+      document.getElementById("cards-count").textContent =
+        `Showing ${shown.length} of ${list.length} matching players (click any card for season & phase drill-down).`;
+
+      document.getElementById("player-cards-grid").innerHTML = shown.map(p => `
+        <div class="player-card" onclick="openPlayerModal('${p.player_name.replace(/'/g, "\\'")}')">
+          <div class="card-top">
+            <div>
+              <div class="player-name">${p.player_name}</div>
+              <div class="player-meta">${p.latest_bat_franchise || p.latest_bowl_franchise || "IPL"} &bull; ${p.debut_season}&ndash;${p.last_season}</div>
+            </div>
+            <span class="role-badge role-${p.primary_role}">${p.primary_role}</span>
+          </div>
+          <div class="stats-mini">
+            <div class="stat-box"><div class="stat-k">Runs (Inn)</div><div class="stat-v">${fmt(p.bat_runs)} (${p.bat_innings})</div></div>
+            <div class="stat-box"><div class="stat-k">Bat Avg</div><div class="stat-v">${fmtDec(p.bat_average)}</div></div>
+            <div class="stat-box"><div class="stat-k">Strike Rate</div><div class="stat-v">${fmtDec(p.bat_strike_rate)}</div></div>
+            <div class="stat-box"><div class="stat-k">50s / 100s</div><div class="stat-v">${p.bat_fifties} / ${p.bat_hundreds}</div></div>
+            <div class="stat-box"><div class="stat-k">Wickets</div><div class="stat-v">${p.bowl_wickets}</div></div>
+            <div class="stat-box"><div class="stat-k">Economy</div><div class="stat-v">${fmtDec(p.bowl_economy)}</div></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    ["search-player", "filter-role", "filter-franchise", "sort-cards"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderCards);
+      document.getElementById(id).addEventListener("change", renderCards);
+    });
+
+    // Horizontal SVG bar helper
+    function renderBarSvg(items, valKey, labelKey, color) {
+      if (!items.length) return "";
+      const top = items.slice(0, 8);
+      const max = Math.max(...top.map(d => d[valKey]), 1);
+      const rowH = 26;
+      const h = top.length * rowH + 10;
+      return `<svg viewBox="0 0 500 ${h}">
+        ${top.map((d, i) => {
+          const w = Math.max((d[valKey] / max) * 280, 4);
+          const y = i * rowH + 6;
+          return `
+            <text x="0" y="${y + 14}" fill="#cbd5e1" font-size="11">${d[labelKey]}</text>
+            <rect x="155" y="${y + 3}" width="${w}" height="15" rx="3" fill="${color}" />
+            <text x="${162 + w}" y="${y + 14}" fill="#f8fafc" font-size="11" font-weight="700">${d[valKey]}</text>
+          `;
+        }).join("")}
+      </svg>`;
+    }
+
+    // Render Tab 2: Season Leaders
+    function renderSeason() {
+      const yr = Number(seasonSelect.value);
+      const bat = DATA.season_batting_top.filter(r => r.season_year === yr);
+      const bowl = DATA.season_bowling_top.filter(r => r.season_year === yr);
+
+      if (bat.length) {
+        const oc = bat[0];
+        document.getElementById("orange-cap-banner").innerHTML = `
+          <div class="cap-banner cap-orange">
+            <div><strong style="color:var(--gold)">Orange Cap: ${oc.player_name}</strong> (${oc.primary_franchise})</div>
+            <div><strong>${oc.runs} runs</strong> &bull; Avg ${fmtDec(oc.batting_average)} &bull; SR ${fmtDec(oc.strike_rate)}</div>
+          </div>`;
+      }
+      if (bowl.length) {
+        const pc = bowl[0];
+        document.getElementById("purple-cap-banner").innerHTML = `
+          <div class="cap-banner cap-purple">
+            <div><strong style="color:var(--purple)">Purple Cap: ${pc.player_name}</strong> (${pc.primary_franchise})</div>
+            <div><strong>${pc.wickets} wkts</strong> &bull; Econ ${fmtDec(pc.economy_rate)}</div>
+          </div>`;
+      }
+
+      document.getElementById("season-bat-chart").innerHTML = renderBarSvg(bat, "runs", "player_name", "#f59e0b");
+      document.getElementById("season-bowl-chart").innerHTML = renderBarSvg(bowl, "wickets", "player_name", "#a855f7");
+
+      document.getElementById("season-bat-tbody").innerHTML = bat.map(r => `
+        <tr>
+          <td>#${r.season_run_rank} (${r.season_run_dense_rank})</td>
+          <td><strong>${r.player_name}</strong></td>
+          <td>${r.primary_franchise}</td>
+          <td class="num">${r.innings}</td>
+          <td class="num"><strong>${r.runs}</strong></td>
+          <td class="num">${fmtDec(r.batting_average)}</td>
+          <td class="num">${fmtDec(r.strike_rate)}</td>
+        </tr>`).join("");
+
+      document.getElementById("season-bowl-tbody").innerHTML = bowl.map(r => `
+        <tr>
+          <td>#${r.season_wicket_rank} (${r.season_wicket_dense_rank})</td>
+          <td><strong>${r.player_name}</strong></td>
+          <td>${r.primary_franchise}</td>
+          <td class="num">${r.innings_bowled}</td>
+          <td class="num"><strong>${r.wickets}</strong></td>
+          <td class="num">${fmtDec(r.economy_rate)}</td>
+          <td class="num">${fmtDec(r.bowling_average)}</td>
+        </tr>`).join("");
+    }
+    seasonSelect.addEventListener("change", renderSeason);
+
+    // Render Tab 3: Player Comparison
+    function renderComparison() {
+      const nameA = document.getElementById("compare-a").value;
+      const nameB = document.getElementById("compare-b").value;
+      const a = DATA.player_cards.find(p => p.player_name === nameA);
+      const b = DATA.player_cards.find(p => p.player_name === nameB);
+      if (!a || !b) return;
+
+      document.getElementById("compare-summary-cards").innerHTML = [
+        { p: a, color: "var(--gold)", tag: "Player A" },
+        { p: b, color: "var(--teal)", tag: "Player B" }
+      ].map(({ p, color, tag }) => `
+        <div class="panel" style="border-top: 3px solid ${color};">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:0.75rem;color:${color};font-weight:700;text-transform:uppercase;">${tag}</div>
+              <div style="font-size:1.25rem;font-weight:700;">${p.player_name}</div>
+              <div style="font-size:0.82rem;color:var(--muted);">${p.latest_bat_franchise || p.latest_bowl_franchise || "IPL"} &bull; ${p.primary_role} (${p.debut_season}&ndash;${p.last_season})</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.4rem;font-weight:700;">${fmt(p.bat_runs)} <span style="font-size:0.8rem;color:var(--muted);">runs</span></div>
+              <div style="font-size:0.95rem;color:var(--teal);">${p.bowl_wickets} wickets</div>
+            </div>
+          </div>
+        </div>`).join("");
+
+      document.getElementById("cmp-th-a").textContent = a.player_name;
+      document.getElementById("cmp-th-b").textContent = b.player_name;
+      document.getElementById("cmp-ph-a").textContent = `${a.player_name} SR`;
+      document.getElementById("cmp-ph-b").textContent = `${b.player_name} SR`;
+
+      const metrics = [
+        { label: "Innings Batted", k: "bat_innings", high: true, dec: false },
+        { label: "Not Outs", k: "bat_not_outs", high: true, dec: false },
+        { label: "Career Runs", k: "bat_runs", high: true, dec: false },
+        { label: "Highest Score", k: "bat_highest_score", high: true, dec: false },
+        { label: "Batting Average", k: "bat_average", high: true, dec: true },
+        { label: "Batting Strike Rate", k: "bat_strike_rate", high: true, dec: true },
+        { label: "Fours / Sixes", k: null, customA: `${a.bat_fours} / ${a.bat_sixes}`, customB: `${b.bat_fours} / ${b.bat_sixes}` },
+        { label: "50s / 100s", k: null, customA: `${a.bat_fifties} / ${a.bat_hundreds}`, customB: `${b.bat_fifties} / ${b.bat_hundreds}` },
+        { label: "Wickets Taken", k: "bowl_wickets", high: true, dec: false },
+        { label: "Bowling Economy", k: "bowl_economy", high: false, dec: true }
+      ];
+
+      document.getElementById("cmp-matrix-tbody").innerHTML = metrics.map(m => {
+        if (!m.k) {
+          return `<tr><td>${m.label}</td><td class="num">${m.customA}</td><td class="num">${m.customB}</td></tr>`;
+        }
+        const va = a[m.k], vb = b[m.k];
+        const aWins = va !== null && vb !== null && (m.high ? va > vb : va < vb);
+        const bWins = va !== null && vb !== null && (m.high ? vb > va : vb < va);
+        const f = m.dec ? fmtDec : fmt;
+        return `<tr>
+          <td>${m.label}</td>
+          <td class="num ${aWins ? "winner-cell" : ""}">${f(va)}</td>
+          <td class="num ${bWins ? "winner-cell" : ""}">${f(vb)}</td>
+        </tr>`;
+      }).join("");
+
+      // Season trend SVG
+      const serA = DATA.player_season_bat.filter(r => r.player_name === a.player_name);
+      const serB = DATA.player_season_bat.filter(r => r.player_name === b.player_name);
+      const years = [...new Set([...serA.map(r => r.season_year), ...serB.map(r => r.season_year)])].sort();
+      const maxRuns = Math.max(100, ...serA.map(r => r.runs), ...serB.map(r => r.runs));
+
+      if (years.length > 1) {
+        const w = 540, h = 200, pad = 34;
+        const xOf = (yr) => pad + ((years.indexOf(yr)) / Math.max(years.length - 1, 1)) * (w - pad * 2);
+        const yOf = (val) => h - pad - (val / maxRuns) * (h - pad * 2);
+        const pathOf = (ser) => ser.map((r, i) => `${i === 0 ? "M" : "L"}${xOf(r.season_year).toFixed(1)},${yOf(r.runs).toFixed(1)}`).join(" ");
+
+        document.getElementById("cmp-trend-chart").innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}">
+            <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#334155" />
+            <path d="${pathOf(serA)}" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+            <path d="${pathOf(serB)}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+            ${serA.map(r => `<circle cx="${xOf(r.season_year)}" cy="${yOf(r.runs)}" r="3.5" fill="#f59e0b"><title>${a.player_name} ${r.season_year}: ${r.runs} runs</title></circle>`).join("")}
+            ${serB.map(r => `<circle cx="${xOf(r.season_year)}" cy="${yOf(r.runs)}" r="3.5" fill="#38bdf8"><title>${b.player_name} ${r.season_year}: ${r.runs} runs</title></circle>`).join("")}
+            <text x="${pad}" y="14" fill="#f59e0b" font-size="11">&#9632; ${a.player_name}</text>
+            <text x="${pad + 160}" y="14" fill="#38bdf8" font-size="11">&#9632; ${b.player_name}</text>
+            <text x="${pad}" y="${h - 10}" fill="#94a3b8" font-size="10">${years[0]}</text>
+            <text x="${w - pad - 24}" y="${h - 10}" fill="#94a3b8" font-size="10">${years[years.length - 1]}</text>
+          </svg>`;
+      } else {
+        document.getElementById("cmp-trend-chart").innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">Insufficient multi-season batting data for trend comparison.</div>`;
+      }
+
+      // Phase splits
+      const phases = ["Powerplay", "Middle", "Death"];
+      document.getElementById("cmp-phase-tbody").innerHTML = phases.map(ph => {
+        const pa = DATA.phase_splits.find(r => r.player_name === a.player_name && r.match_phase === ph);
+        const pb = DATA.phase_splits.find(r => r.player_name === b.player_name && r.match_phase === ph);
+        return `<tr>
+          <td>${ph}</td>
+          <td class="num">${pa ? `${fmtDec(pa.strike_rate)} (${pa.runs_scored}r)` : "N/A"}</td>
+          <td class="num">${pb ? `${fmtDec(pb.strike_rate)} (${pb.runs_scored}r)` : "N/A"}</td>
+        </tr>`;
+      }).join("");
+    }
+    document.getElementById("compare-a").addEventListener("change", renderComparison);
+    document.getElementById("compare-b").addEventListener("change", renderComparison);
+
+    // Drill-down modal
+    function openPlayerModal(playerName) {
+      const p = DATA.player_cards.find(x => x.player_name === playerName);
+      if (!p) return;
+      document.getElementById("modal-title").textContent = p.player_name;
+      document.getElementById("modal-subtitle").textContent =
+        `${p.primary_role} • ${p.latest_bat_franchise || p.latest_bowl_franchise || "IPL"} • ${p.debut_season}–${p.last_season}`;
+
+      const phases = DATA.phase_splits.filter(r => r.player_name === playerName);
+      const seasonsBat = DATA.player_season_bat.filter(r => r.player_name === playerName);
+      const seasonsBowl = DATA.player_season_bowl.filter(r => r.player_name === playerName);
+
+      document.getElementById("modal-body").innerHTML = `
+        <div class="kpi-grid" style="margin-bottom:14px;">
+          <div class="kpi-card"><div class="kpi-label">Batting</div><div class="kpi-val">${fmt(p.bat_runs)}</div><div class="kpi-sub">${p.bat_innings} Inn, ${p.bat_not_outs} NO, Avg ${fmtDec(p.bat_average)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Scoring Rate</div><div class="kpi-val">${fmtDec(p.bat_strike_rate)}</div><div class="kpi-sub">${p.bat_fours} 4s, ${p.bat_sixes} 6s, HS ${p.bat_highest_score}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Bowling</div><div class="kpi-val">${p.bowl_wickets} Wkts</div><div class="kpi-sub">${p.bowl_overs || "0.0"} Ov, Econ ${fmtDec(p.bowl_economy)}</div></div>
+        </div>
+        ${phases.length ? `
+          <h3 style="margin:10px 0 6px;font-size:0.95rem;">Match Phase Splits</h3>
+          <table style="margin-bottom:14px;">
+            <thead><tr><th>Phase</th><th class="num">Runs</th><th class="num">Balls</th><th class="num">4s / 6s</th><th class="num">SR</th></tr></thead>
+            <tbody>${phases.map(ph => `<tr><td>${ph.match_phase}</td><td class="num">${ph.runs_scored}</td><td class="num">${ph.balls_faced}</td><td class="num">${ph.fours} / ${ph.sixes}</td><td class="num">${fmtDec(ph.strike_rate)}</td></tr>`).join("")}</tbody>
+          </table>` : ""}
+        ${seasonsBat.length ? `
+          <h3 style="margin:10px 0 6px;font-size:0.95rem;">Season-by-Season Batting</h3>
+          <table style="margin-bottom:14px;">
+            <thead><tr><th>Season</th><th>Team</th><th class="num">Inn</th><th class="num">Runs</th><th class="num">Avg</th><th class="num">SR</th></tr></thead>
+            <tbody>${seasonsBat.map(s => `<tr><td>${s.season_year}</td><td>${s.primary_franchise}</td><td class="num">${s.innings}</td><td class="num">${s.runs}</td><td class="num">${fmtDec(s.batting_average)}</td><td class="num">${fmtDec(s.strike_rate)}</td></tr>`).join("")}</tbody>
+          </table>` : ""}
+        ${seasonsBowl.length ? `
+          <h3 style="margin:10px 0 6px;font-size:0.95rem;">Season-by-Season Bowling</h3>
+          <table>
+            <thead><tr><th>Season</th><th>Team</th><th class="num">Inn</th><th class="num">Overs</th><th class="num">Wkts</th><th class="num">Econ</th></tr></thead>
+            <tbody>${seasonsBowl.map(s => `<tr><td>${s.season_year}</td><td>${s.primary_franchise}</td><td class="num">${s.innings_bowled}</td><td class="num">${s.overs_decimal}</td><td class="num">${s.wickets}</td><td class="num">${fmtDec(s.economy_rate)}</td></tr>`).join("")}</tbody>
+          </table>` : ""}
+      `;
+      document.getElementById("player-modal").classList.add("open");
+    }
+    window.openPlayerModal = openPlayerModal;
+    document.getElementById("modal-close").addEventListener("click", () => {
+      document.getElementById("player-modal").classList.remove("open");
+    });
+
+    // Initial render
+    renderCards();
+    renderSeason();
+    renderComparison();
+  </script>
+</body>
+</html>
